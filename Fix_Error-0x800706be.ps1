@@ -649,7 +649,8 @@ function Show-VersionCatalog {
 
                     <!-- Botones de Acción (se envuelven segun el ancho) -->
                     <TabControl x:Name="ActionTabs" Grid.Row="4" Margin="15,4,15,14" Background="#14141F" BorderBrush="#333355"
-                                Foreground="#FFFFFF" FontSize="11" HorizontalAlignment="Stretch">
+                                Foreground="#FFFFFF" FontSize="11" HorizontalAlignment="Stretch"
+                                KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="Acciones de SQL PRIME">
                         <TabItem Header="🔧 DIAGNÓSTICO Y SERVICIOS">
                         <WrapPanel HorizontalAlignment="Center" Margin="0,6,0,6">
                             <Button x:Name="BtnRefresh" Content="🔄 REFRESCAR ESTADO" Background="#FFAA00" Foreground="#000000" FontWeight="Bold" Width="150" Height="42" Margin="4" Cursor="Hand" FontSize="11" ToolTip="Volver a detectar instancia, versión, SP e idioma de SQL Server">
@@ -727,6 +728,9 @@ function Show-VersionCatalog {
                                 <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style></Button.Resources>
                             </Button>
                             <Button x:Name="BtnLogVerbosity" Content="📝 LOG: NORMAL" Background="#2F6F6F" Foreground="#FFFFFF" FontWeight="Bold" Width="170" Height="38" Margin="4" Cursor="Hand" FontSize="11" ToolTip="Rotar el detalle del log: Normal → Detallado (comandos) → Diagnóstico (tiempos)">
+                                <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style></Button.Resources>
+                            </Button>
+                            <Button x:Name="BtnLanguage" Content="🌐 IDIOMA: ES" Background="#2F6F6F" Foreground="#FFFFFF" FontWeight="Bold" Width="140" Height="38" Margin="4" Cursor="Hand" FontSize="11" ToolTip="Alternar interfaz entre español e inglés" AutomationProperties.Name="Cambiar idioma de la interfaz">
                                 <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style></Button.Resources>
                             </Button>
                         </WrapPanel>
@@ -852,7 +856,7 @@ $script:AllButtonNames = @(
     'BtnInventory','BtnDownload','BtnStopDownload','BtnPauseFile','BtnResumeFile','BtnRestart','BtnLog',
     'BtnMakeFolders','BtnCatalog','BtnOpenRoot',
     'BtnManageServices','BtnReport','BtnProfiles','BtnSchedule','BtnSimulate','BtnLogVerbosity',
-    'BtnWizardBack','BtnWizardNext','BtnWizardFail','BtnWizardReset',
+    'BtnWizardBack','BtnWizardNext','BtnWizardFail','BtnWizardReset','BtnLanguage',
     'BtnTheme','BtnMinimize','BtnClose'
 )
 
@@ -1038,6 +1042,7 @@ $BtnWizardBack   = $window.FindName("BtnWizardBack")
 $BtnWizardNext   = $window.FindName("BtnWizardNext")
 $BtnWizardFail   = $window.FindName("BtnWizardFail")
 $BtnWizardReset  = $window.FindName("BtnWizardReset")
+$BtnLanguage     = $window.FindName("BtnLanguage")
 $TxtWizardStep   = $window.FindName("TxtWizardStep")
 $TxtWizardHint   = $window.FindName("TxtWizardHint")
 $TxtWizardHistory= $window.FindName("TxtWizardHistory")
@@ -1080,25 +1085,38 @@ $script:DownloadQueuePath = ''
 
 # Wizard WPF de 4 pasos: estado compartido con modules/Wizard.ps1 (testeable).
 $script:WizardState = $null
-$TxtWizardHints = @{
-    'Diagnosticar' = 'Pulsa REFRESCAR ESTADO para detectar instancia, versión, SP e idioma.'
-    'Respaldar'    = 'Crea un punto de restauración antes de aplicar cualquier cambio.'
-    'Aplicar'      = 'Instala el Service Pack recomendado desde ACTUALIZACIÓN Y DESCARGAS.'
-    'Verificar'    = 'Comprueba los servicios y exporta el informe antes/después.'
+$TxtWizardHintKeys = @{
+    'Diagnosticar' = 'wizard.hint.diagnose'
+    'Respaldar'    = 'wizard.hint.backup'
+    'Aplicar'      = 'wizard.hint.apply'
+    'Verificar'    = 'wizard.hint.verify'
+}
+$TxtWizardStepKeys = @{
+    'Diagnosticar' = 'action.diagnose'
+    'Respaldar'    = 'action.backup'
+    'Aplicar'      = 'action.apply'
+    'Verificar'    = 'action.verify'
 }
 
 function Update-SQLPrimeWizardUI {
     if (-not $script:WizardState) { $script:WizardState = New-SQLPrimeWizardState }
     $state = $script:WizardState
     $steps = @($state.Steps)
-    $idx = [array]::IndexOf($steps, [string]$state.CurrentStep)
+    $current = [string]$state.CurrentStep
+    $idx = [array]::IndexOf($steps, $current)
     if ($idx -lt 0) { $idx = 0 }
-    $TxtWizardStep.Text = "Paso $($idx + 1)/$($steps.Count): $($state.CurrentStep)"
-    if ($TxtWizardHint) { $TxtWizardHint.Text = $TxtWizardHints[[string]$state.CurrentStep] }
+    $map = $script:I18nMap
+    $stepLabel = T-SQLPrime -Key $TxtWizardStepKeys[$current] -Map $map -Default $current
+    $pattern = T-SQLPrime -Key 'wizard.step' -Map $map -Default 'Paso {0}/4: {1}'
+    $TxtWizardStep.Text = $pattern -f ($idx + 1), $stepLabel
+    if ($TxtWizardHint) {
+        $TxtWizardHint.Text = T-SQLPrime -Key $TxtWizardHintKeys[$current] -Map $map -Default $current
+    }
     if ($TxtWizardHistory) {
         $recent = @($state.History | Select-Object -Last 4)
         $lines = foreach ($h in $recent) { "$($h.Step)=$($h.Status)" }
-        $TxtWizardHistory.Text = if ($lines.Count) { "Historial: $($lines -join ' · ')" } else { 'Historial: (vacío)' }
+        $historyLabel = T-SQLPrime -Key 'wizard.history' -Map $map -Default 'Historial:'
+        $TxtWizardHistory.Text = if ($lines.Count) { "$historyLabel $($lines -join ' · ')" } else { "$historyLabel (-)" }
     }
     $BtnWizardBack.IsEnabled = ($idx -gt 0)
     $BtnWizardNext.IsEnabled = $true
