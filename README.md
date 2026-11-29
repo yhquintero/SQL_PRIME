@@ -134,17 +134,20 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ---
 
-## 🧰 Administración SQL (núcleo inicial .NET)
+## 🧰 SQL PRIME Studio (.NET/WPF)
 
-Se inicia una arquitectura separada por responsabilidades: `SQLPrime.Core.Database` contiene perfil de conexión y ejecución SQL; la interfaz (Desktop) debe gestionar sesiones/perfiles; diagnóstico/reparación y auditoría se incorporarán como servicios separados. El núcleo implementado permite conexiones a SQL Server con autenticación integrada de Windows o SQL, ejecuta scripts con múltiples conjuntos de resultados y conserva errores originales de SQL Server (incluido su número).
+La solución ahora incluye una primera interfaz WPF para administrar una sesión SQL Server: autenticación integrada de Windows o SQL, listado de bases visibles, explorador inicial de objetos, editor de consultas, abrir/guardar `.sql`, ejecución asíncrona, varios conjuntos de resultados, mensajes y cancelación. Las operaciones del editor con palabras clave de riesgo muestran el script y requieren confirmación; `REPAIR_ALLOW_DATA_LOSS` añade una segunda confirmación. La detección es heurística, no un parser ni una frontera de seguridad: revisar los scripts y asignar permisos mínimos.
+
+Para compilar y abrir en Windows con .NET 8 SDK:
 
 ```powershell
-dotnet test SQLPrime.sln
+dotnet build SQLPrime.sln
+dotnet run --project src/SQLPrime.Desktop/SQLPrime.Desktop.csproj
 ```
 
-Las contraseñas SQL solo se pasan en memoria al ejecutar una operación: no forman parte de `SqlConnectionProfile` ni deben persistirse en configuración; una interfaz Windows deberá integrarse con Windows Credential Manager/DPAPI. Las conexiones usan cifrado TLS. `SqlMaintenanceScripts` ofrece previews DBCC CHECKDB/CHECKTABLE y una plantilla de reparación: `REPAIR_ALLOW_DATA_LOSS` es destructiva, nunca debe ejecutarse automáticamente y exige mostrar el script completo, advertencia de pérdida potencial y doble confirmación en la UI. La plantilla no constituye un flujo de reparación de producción.
+Ejecuta las pruebas del núcleo con `dotnet test SQLPrime.sln`. La contraseña SQL se conserva solo en memoria durante la sesión y no se escribe a disco; todavía no existe Credential Manager ni persistencia segura de perfiles. El log de auditoría se guarda en `%LOCALAPPDATA%\\SQL PRIME\\logs\\sql-prime-audit.jsonl`; el log no incluye contraseñas ni texto de consultas. TLS está habilitado por defecto.
 
-Este es el primer incremento del alcance solicitado, no un reemplazo completo de SSMS todavía. No ejecutar scripts de recuperación en producción sin respaldo comprobado y revisión de un DBA.
+La app aún no reemplaza SSMS. Faltan perfiles seguros persistentes, parser compatible con `GO`, planes de ejecución, vistas completas de usuarios/logins/Agent, diagnósticos de bloqueos/esperas, respaldos/restauración, mantenimiento, programación y flujos de emergencia. No ejecutar recuperación ni reparación destructiva en producción sin un respaldo comprobado y revisión de un DBA.
 
 ---
 
@@ -154,7 +157,7 @@ El núcleo .NET proporciona perfiles de conexión Windows/SQL, ejecución asínc
 
 ### Entregas previstas y criterios de salida
 
-1. **Conexión y editor:** núcleo de conexión/ejecución disponible; falta UI de perfiles, editor `.sql`, resultados y cancelación.
+1. **Conexión y editor:** primera UI de conexión/editor/resultados/cancelación implementada; faltan perfiles múltiples persistentes protegidos, parser `GO` y planes de ejecución.
 2. **Auditoría:** log estructurado con usuario, instancia, base, acción, resultado, error SQL y duración; establecer ACL/retención al empaquetar.
 3. **Explorador de objetos:** consultas para bases y objetos no-sistema disponibles; falta interfaz y soporte visual para logins y trabajos de Agent.
 4. **Diagnóstico:** previews DBCC CHECKDB/CHECKTABLE y lectura inicial de actividad; faltan CHECKFILEGROUP, vistas detalladas de bloqueos/esperas y flujo UI.
