@@ -165,6 +165,26 @@ La propuesta para llevar toda la experiencia a la Web (arquitectura híbrida con
 
 ---
 
+## Administración SQL: estado de implementación
+
+El núcleo .NET proporciona perfiles de conexión Windows/SQL, ejecución asíncrona con múltiples resultados, auditoría JSONL y consultas iniciales de metadatos/actividad. `SqlOperationGate` exige revisión del script y confirmación explícita; las operaciones marcadas con posible pérdida de datos requieren una confirmación adicional. La contraseña solo se entrega en memoria y nunca forma parte del perfil ni del log. Las consultas de DMVs pueden requerir `VIEW SERVER STATE` o permisos equivalentes.
+
+### Entregas previstas y criterios de salida
+
+1. **Conexión y editor:** núcleo de conexión/ejecución disponible; falta UI de perfiles, editor `.sql`, resultados y cancelación.
+2. **Auditoría:** log estructurado con usuario, instancia, base, acción, resultado, error SQL y duración; establecer ACL/retención al empaquetar.
+3. **Explorador de objetos:** consultas para bases y objetos no-sistema disponibles; falta interfaz y soporte visual para logins y trabajos de Agent.
+4. **Diagnóstico:** previews DBCC CHECKDB/CHECKTABLE y lectura inicial de actividad; faltan CHECKFILEGROUP, vistas detalladas de bloqueos/esperas y flujo UI.
+5. **Respaldos/restauración:** pendiente; cubrir full/diferencial/log, verificación y validaciones de destino antes de ejecutar.
+6. **Mantenimiento:** pendiente; script revisable para índices/estadísticas/limpieza y shrink con riesgo explícito.
+7. **Emergencia/reparación:** pendiente; requiere transición controlada, recuperación de MULTI_USER/ONLINE, doble confirmación y verificación.
+
+Cada entrega debe incluir pruebas de validación y seguridad, una instancia de desarrollo aislada para pruebas de integración, documentación de permisos/riesgos/rollback, scripts visibles antes de cambios y auditoría sin secretos. No se declarará listo un flujo de recuperación sin probarlo con un respaldo restaurable en un entorno aislado. `REPAIR_ALLOW_DATA_LOSS` puede destruir datos y nunca debe automatizarse.
+
+Para ejecutar pruebas: `dotnet test SQLPrime.sln` con .NET 8 SDK. No apuntar pruebas de integración a producción.
+
+---
+
 ## 🗺️ Roadmap
 
 El roadmap vivo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
