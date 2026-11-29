@@ -1,4 +1,5 @@
 using System.Data;
+using System.IO;
 using Microsoft.Data.SqlClient;
 using Microsoft.Win32;
 using SQLPrime.Core.Database;
@@ -221,8 +222,8 @@ public partial class MainWindow : Window
         layout.Children.Add(warningText);
         var controls = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
         DockPanel.SetDock(controls, Dock.Bottom);
-        controls.Children.Add(new TextBlock { Text = $"Escribe exactamente: {requiredPhrase}", Margin = new Thickness(0, 4) });
-        var phrase = new TextBox { Margin = new Thickness(0, 4) };
+        controls.Children.Add(new TextBlock { Text = $"Escribe exactamente: {requiredPhrase}", Margin = new Thickness(0, 4, 0, 4) });
+        var phrase = new TextBox { Margin = new Thickness(0, 4, 0, 4) };
         controls.Children.Add(phrase);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         var cancel = new Button { Content = "Cancelar", IsCancel = true };
