@@ -134,6 +134,20 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ---
 
+## 🧰 Administración SQL (núcleo inicial .NET)
+
+Se inicia una arquitectura separada por responsabilidades: `SQLPrime.Core.Database` contiene perfil de conexión y ejecución SQL; la interfaz (Desktop) debe gestionar sesiones/perfiles; diagnóstico/reparación y auditoría se incorporarán como servicios separados. El núcleo implementado permite conexiones a SQL Server con autenticación integrada de Windows o SQL, ejecuta scripts con múltiples conjuntos de resultados y conserva errores originales de SQL Server (incluido su número).
+
+```powershell
+dotnet test SQLPrime.sln
+```
+
+Las contraseñas SQL solo se pasan en memoria al ejecutar una operación: no forman parte de `SqlConnectionProfile` ni deben persistirse en configuración; una interfaz Windows deberá integrarse con Windows Credential Manager/DPAPI. Las conexiones usan cifrado TLS. `SqlMaintenanceScripts` ofrece previews DBCC CHECKDB/CHECKTABLE y una plantilla de reparación: `REPAIR_ALLOW_DATA_LOSS` es destructiva, nunca debe ejecutarse automáticamente y exige mostrar el script completo, advertencia de pérdida potencial y doble confirmación en la UI. La plantilla no constituye un flujo de reparación de producción.
+
+Este es el primer incremento del alcance solicitado, no un reemplazo completo de SSMS todavía. No ejecutar scripts de recuperación en producción sin respaldo comprobado y revisión de un DBA.
+
+---
+
 ## 🗺️ Roadmap
 
 El roadmap vivo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
