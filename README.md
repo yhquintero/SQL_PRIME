@@ -44,6 +44,8 @@ El proyecto cubre flujos críticos como detección de instancia, inventario de i
 | Reparación | Reparación WMI, servicios SQL, flujos guiados de recuperación | ✅ |
 | Seguridad operativa | Confirmaciones para acciones críticas, modo simulación, auditoría local | ✅/En progreso |
 | Catálogo | Definiciones de SP/KB, URLs directas/catálogo, base versionada `catalog/catalog.json` | ✅ |
+| UI/HUD | Barras de progreso con degradado neón (cian → violeta → magenta), glow y marco reactivo por estado en Dark/Light | ✅ |
+| Reportes | Reporte de cobertura y de servicios con KPIs, mini-barras por fila y barras futuristas animadas | ✅ |
 
 ---
 
@@ -134,17 +136,32 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ---
 
-## 🧰 Administración SQL (núcleo inicial .NET)
+## 🎛️ Indicadores futuristas
 
-Se inicia una arquitectura separada por responsabilidades: `SQLPrime.Core.Database` contiene perfil de conexión y ejecución SQL; la interfaz (Desktop) debe gestionar sesiones/perfiles; diagnóstico/reparación y auditoría se incorporarán como servicios separados. El núcleo implementado permite conexiones a SQL Server con autenticación integrada de Windows o SQL, ejecuta scripts con múltiples conjuntos de resultados y conserva errores originales de SQL Server (incluido su número).
+La experiencia visual se unificó en las cuatro superficies donde el usuario sigue una operación:
 
-```powershell
-dotnet test SQLPrime.sln
-```
+| Superficie | Indicador | Detalle |
+|---|---|---|
+| Ventana principal | Barra global de descarga/reparación | Relleno `LinearGradientBrush` cian `#00F5FF` → violeta `#7C4DFF` → magenta `#FF3DFF`, brillo superior y glow; porcentaje centrado con sombra para legibilidad |
+| Modal de servicios | Barra por operación + marco semántico | El borde adopta el color del paso (éxito, aviso, error) y mantiene ETA/contador/cronómetro |
+| Reporte HTML | KPIs + mini-barras | Cobertura de inventario, hashes SHA-256 y salud por instalador; animación *sheen* que respeta `prefers-reduced-motion` |
+| Informe de servicios | Antes/Después | Barras de servicios activos y continuidad, además de la barra por snapshot |
 
-Las contraseñas SQL solo se pasan en memoria al ejecutar una operación: no forman parte de `SqlConnectionProfile` ni deben persistirse en configuración; una interfaz Windows deberá integrarse con Windows Credential Manager/DPAPI. Las conexiones usan cifrado TLS. `SqlMaintenanceScripts` ofrece previews DBCC CHECKDB/CHECKTABLE y una plantilla de reparación: `REPAIR_ALLOW_DATA_LOSS` es destructiva, nunca debe ejecutarse automáticamente y exige mostrar el script completo, advertencia de pérdida potencial y doble confirmación en la UI. La plantilla no constituye un flujo de reparación de producción.
+Los colores del degradado se ajustan desde `Apply-Theme` (`Fix_Error-0x800706be.ps1`), por lo que el tema claro mantiene contraste con una paleta azul/índigo/fucsia sin perder el estilo HUD.
 
-Este es el primer incremento del alcance solicitado, no un reemplazo completo de SSMS todavía. No ejecutar scripts de recuperación en producción sin respaldo comprobado y revisión de un DBA.
+---
+
+## 🧭 Mejora continua (P0/P1 aplicado)
+
+- **Design system**: tokens centralizados en `config/design-system.json`, consumidos por la UI y los reportes.
+- **Telemetría local**: `scripts/New-SQLPrimeTelemetryDashboard.ps1` genera un dashboard con sparklines SVG a partir de `logs/sql_prime.jsonl` (sin enviar datos a ningún servicio).
+- **Dry-run**: al activar `SIMULACIÓN` se genera automáticamente un HTML con el diff planeado (estado actual → acción) y la instrucción de rollback por servicio.
+- **Calidad**: nuevos tests de integración cubren reanudación `.part`, final incompleto, tamaño desconocido e inventario previo.
+- **PDF**: `scripts/Export-SQLPrimePdf.ps1` convierte cualquier reporte HTML a PDF con Edge headless, sin dependencias externas.
+
+El backlog completo y los próximos aspectos a superar están en [`docs/CONTINUOUS_IMPROVEMENT.md`](docs/CONTINUOUS_IMPROVEMENT.md).
+
+La propuesta para llevar toda la experiencia a la Web (arquitectura híbrida con agente local, API, SignalR, seguridad y fases) está en [`docs/WEB_MIGRATION_PROPOSAL.md`](docs/WEB_MIGRATION_PROPOSAL.md).
 
 ---
 
