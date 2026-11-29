@@ -417,12 +417,12 @@ public partial class MainWindow : Window
 
         var controls = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
         DockPanel.SetDock(controls, Dock.Bottom);
-        controls.Children.Add(new TextBlock { Text = "Selecciona ambas confirmaciones para continuar:", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4) });
-        var executeChoice = new ComboBox { Margin = new Thickness(0, 4), MinWidth = 250 };
+        controls.Children.Add(new TextBlock { Text = "Selecciona ambas confirmaciones para continuar:", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 4) });
+        var executeChoice = new ComboBox { Margin = new Thickness(0, 4, 0, 4), MinWidth = 250 };
         executeChoice.Items.Add("— Selecciona una acción —");
         executeChoice.Items.Add("EJECUTAR");
         executeChoice.SelectedIndex = 0;
-        var lossChoice = new ComboBox { Margin = new Thickness(0, 4), MinWidth = 250 };
+        var lossChoice = new ComboBox { Margin = new Thickness(0, 4, 0, 4), MinWidth = 250 };
         lossChoice.Items.Add("— Selecciona la aceptación de riesgo —");
         lossChoice.Items.Add("ACEPTO PERDIDA DE DATOS");
         lossChoice.SelectedIndex = 0;
