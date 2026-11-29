@@ -21,6 +21,7 @@
     </ComboBox>
     <TextBox x:Name="UserBox" Width="120" Visibility="Collapsed" ToolTip="Usuario SQL"/>
     <PasswordBox x:Name="PasswordBox" Width="140" Visibility="Collapsed" ToolTip="Contraseña (solo en memoria)"/>
+    <CheckBox x:Name="TrustCertificateBox" Content="Confiar certificado (solo desarrollo)" ToolTip="Omite la validación de confianza TLS. Solo para pruebas locales; en producción instala un certificado emitido por una CA confiable." Foreground="#9A3412" VerticalAlignment="Center" Margin="6,0"/>
     <Button x:Name="ConnectButton" Content="Conectar" Background="#2563EB" Foreground="White" Click="Connect_Click"/>
     <TextBlock Text="Base" VerticalAlignment="Center" Margin="4"/>
     <ComboBox x:Name="DatabaseBox" Width="190" SelectionChanged="DatabaseBox_SelectionChanged" IsEnabled="False"/>

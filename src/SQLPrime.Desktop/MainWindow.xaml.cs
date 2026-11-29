@@ -42,9 +42,21 @@ public partial class MainWindow : Window
         try
         {
             var sqlAuth = AuthBox.SelectedIndex == 1;
-            var candidate = new SqlConnectionProfile("Session", ServerBox.Text.Trim(), "master", !sqlAuth,
-                sqlAuth ? UserBox.Text.Trim() : null);
+            if (string.IsNullOrWhiteSpace(ServerBox.Text))
+            {
+                MessageBox.Show(this, "Escribe el nombre o dirección de la instancia SQL Server.", "Falta el servidor", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ServerBox.Focus();
+                return;
+            }
             var secret = sqlAuth ? PasswordBox.Password : null;
+            if (sqlAuth && (string.IsNullOrWhiteSpace(UserBox.Text) || string.IsNullOrEmpty(secret)))
+            {
+                MessageBox.Show(this, "Seleccionaste Autenticación SQL. Escribe el usuario SQL y su contraseña. Si no los tienes, solicita una cuenta al administrador de SQL Server; no son necesariamente los datos de Windows.", "Faltan credenciales SQL", MessageBoxButton.OK, MessageBoxImage.Warning);
+                if (string.IsNullOrWhiteSpace(UserBox.Text)) UserBox.Focus(); else PasswordBox.Focus();
+                return;
+            }
+            var candidate = new SqlConnectionProfile("Session", ServerBox.Text.Trim(), "master", !sqlAuth,
+                sqlAuth ? UserBox.Text.Trim() : null, TrustServerCertificateBox.IsChecked == true);
             var result = await _admin.ListDatabasesAsync(candidate, secret);
             _profile = candidate;
             _sessionPassword = secret;
@@ -242,6 +254,8 @@ public partial class MainWindow : Window
     private void ShowSqlError(SqlException ex)
     {
         var details = string.Join(Environment.NewLine, ex.Errors.Cast<SqlError>().Select(err => $"SQL {err.Number}, línea {err.LineNumber}: {err.Message}"));
+        if (ex.ToString().Contains("certificate", StringComparison.OrdinalIgnoreCase) || ex.ToString().Contains("certificación", StringComparison.OrdinalIgnoreCase))
+            details += Environment.NewLine + Environment.NewLine + "TLS: recomendado: instala en SQL Server un certificado emitido por una CA confiable y que coincida con el nombre del servidor. Solo para desarrollo local puedes marcar 'Confiar certificado'; no lo uses como solución permanente en producción.";
         MessagesBox.Text = details;
         QueryStatus.Text = $"Error SQL {ex.Number}";
         FooterStatus.Text = "La operación falló; la aplicación permanece abierta.";
