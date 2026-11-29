@@ -44,6 +44,8 @@ El proyecto cubre flujos críticos como detección de instancia, inventario de i
 | Reparación | Reparación WMI, servicios SQL, flujos guiados de recuperación | ✅ |
 | Seguridad operativa | Confirmaciones para acciones críticas, modo simulación, auditoría local | ✅/En progreso |
 | Catálogo | Definiciones de SP/KB, URLs directas/catálogo, base versionada `catalog/catalog.json` | ✅ |
+| UI/HUD | Barras de progreso con degradado neón (cian → violeta → magenta), glow y marco reactivo por estado en Dark/Light | ✅ |
+| Reportes | Reporte de cobertura y de servicios con KPIs, mini-barras por fila y barras futuristas animadas | ✅ |
 
 ---
 
@@ -148,6 +150,32 @@ dotnet run --project src/SQLPrime.Desktop/SQLPrime.Desktop.csproj
 Ejecuta las pruebas del núcleo con `dotnet test SQLPrime.sln`. La contraseña SQL se conserva solo en memoria durante la sesión y no se escribe a disco; todavía no existe Credential Manager ni persistencia segura de perfiles. El log de auditoría se guarda en `%LOCALAPPDATA%\\SQL PRIME\\logs\\sql-prime-audit.jsonl`; el log no incluye contraseñas ni texto de consultas. TLS está habilitado por defecto.
 
 La app aún no reemplaza SSMS. Faltan perfiles seguros persistentes, parser compatible con `GO`, planes de ejecución, vistas completas de usuarios/logins/Agent, diagnósticos de bloqueos/esperas, respaldos/restauración, mantenimiento, programación y flujos de emergencia. No ejecutar recuperación ni reparación destructiva en producción sin un respaldo comprobado y revisión de un DBA.
+## 🎛️ Indicadores futuristas
+
+La experiencia visual se unificó en las cuatro superficies donde el usuario sigue una operación:
+
+| Superficie | Indicador | Detalle |
+|---|---|---|
+| Ventana principal | Barra global de descarga/reparación | Relleno `LinearGradientBrush` cian `#00F5FF` → violeta `#7C4DFF` → magenta `#FF3DFF`, brillo superior y glow; porcentaje centrado con sombra para legibilidad |
+| Modal de servicios | Barra por operación + marco semántico | El borde adopta el color del paso (éxito, aviso, error) y mantiene ETA/contador/cronómetro |
+| Reporte HTML | KPIs + mini-barras | Cobertura de inventario, hashes SHA-256 y salud por instalador; animación *sheen* que respeta `prefers-reduced-motion` |
+| Informe de servicios | Antes/Después | Barras de servicios activos y continuidad, además de la barra por snapshot |
+
+Los colores del degradado se ajustan desde `Apply-Theme` (`Fix_Error-0x800706be.ps1`), por lo que el tema claro mantiene contraste con una paleta azul/índigo/fucsia sin perder el estilo HUD.
+
+---
+
+## 🧭 Mejora continua (P0/P1 aplicado)
+
+- **Design system**: tokens centralizados en `config/design-system.json`, consumidos por la UI y los reportes.
+- **Telemetría local**: `scripts/New-SQLPrimeTelemetryDashboard.ps1` genera un dashboard con sparklines SVG a partir de `logs/sql_prime.jsonl` (sin enviar datos a ningún servicio).
+- **Dry-run**: al activar `SIMULACIÓN` se genera automáticamente un HTML con el diff planeado (estado actual → acción) y la instrucción de rollback por servicio.
+- **Calidad**: nuevos tests de integración cubren reanudación `.part`, final incompleto, tamaño desconocido e inventario previo.
+- **PDF**: `scripts/Export-SQLPrimePdf.ps1` convierte cualquier reporte HTML a PDF con Edge headless, sin dependencias externas.
+
+El backlog completo y los próximos aspectos a superar están en [`docs/CONTINUOUS_IMPROVEMENT.md`](docs/CONTINUOUS_IMPROVEMENT.md).
+
+La propuesta para llevar toda la experiencia a la Web (arquitectura híbrida con agente local, API, SignalR, seguridad y fases) está en [`docs/WEB_MIGRATION_PROPOSAL.md`](docs/WEB_MIGRATION_PROPOSAL.md).
 
 ---
 
