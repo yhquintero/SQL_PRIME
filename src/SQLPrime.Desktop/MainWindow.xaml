@@ -1,0 +1,58 @@
+<Window x:Class="SQLPrime.Desktop.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="SQL PRIME · Studio" Height="820" Width="1320" MinHeight="600" MinWidth="960"
+ WindowStartupLocation="CenterScreen" Background="#F4F6FA">
+ <DockPanel>
+  <Border DockPanel.Dock="Top" Background="#111827" Padding="14,9">
+   <DockPanel>
+    <TextBlock Text="SQL PRIME" Foreground="White" FontSize="19" FontWeight="Bold" VerticalAlignment="Center"/>
+    <TextBlock Text="  SQL Server Studio" Foreground="#9CA3AF" FontSize="14" VerticalAlignment="Center"/>
+    <TextBlock x:Name="ConnectionStatus" DockPanel.Dock="Right" Text="Sin conexión" Foreground="#FCA5A5" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+   </DockPanel>
+  </Border>
+  <Border DockPanel.Dock="Top" Background="White" Padding="8" BorderBrush="#DDE3EC" BorderThickness="0,0,0,1">
+   <WrapPanel VerticalAlignment="Center">
+    <TextBlock Text="Servidor" VerticalAlignment="Center" Margin="4"/>
+    <TextBox x:Name="ServerBox" Width="170" Text="localhost"/>
+    <TextBlock Text="Autenticación" VerticalAlignment="Center" Margin="4"/>
+    <ComboBox x:Name="AuthBox" Width="155" SelectedIndex="0">
+     <ComboBoxItem Content="Windows"/><ComboBoxItem Content="SQL Server"/>
+    </ComboBox>
+    <TextBox x:Name="UserBox" Width="120" Visibility="Collapsed" ToolTip="Usuario SQL"/>
+    <PasswordBox x:Name="PasswordBox" Width="140" Visibility="Collapsed" ToolTip="Contraseña (solo en memoria)"/>
+    <Button x:Name="ConnectButton" Content="Conectar" Background="#2563EB" Foreground="White" Click="Connect_Click"/>
+    <TextBlock Text="Base" VerticalAlignment="Center" Margin="4"/>
+    <ComboBox x:Name="DatabaseBox" Width="190" SelectionChanged="DatabaseBox_SelectionChanged" IsEnabled="False"/>
+   </WrapPanel>
+  </Border>
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="5"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Border Grid.Column="0" Background="White" BorderBrush="#DDE3EC" BorderThickness="0,0,1,0" Padding="8">
+    <DockPanel>
+     <TextBlock DockPanel.Dock="Top" Text="EXPLORADOR DE OBJETOS" FontWeight="Bold" Foreground="#374151" Margin="5,6,5,12"/>
+     <StackPanel DockPanel.Dock="Bottom" Margin="4"><TextBlock Text="Metadatos visibles según permisos de la conexión." TextWrapping="Wrap" Foreground="#6B7280" FontSize="11"/></StackPanel>
+     <TreeView x:Name="ObjectTree" SelectedItemChanged="ObjectTree_SelectedItemChanged"/>
+    </DockPanel>
+   </Border>
+   <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#E5E7EB"/>
+   <Grid Grid.Column="2" Margin="10">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="2*"/><RowDefinition Height="5"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Background="White" Padding="5" BorderBrush="#DDE3EC" BorderThickness="1,1,1,0">
+     <WrapPanel>
+      <Button Content="▶ Ejecutar" Background="#16A34A" Foreground="White" Click="Execute_Click"/><Button x:Name="CancelButton" Content="Cancelar consulta" IsEnabled="False" Click="Cancel_Click"/>
+      <Button Content="Abrir .sql" Click="Open_Click"/><Button Content="Guardar" Click="Save_Click"/>
+      <TextBlock x:Name="QueryStatus" VerticalAlignment="Center" Margin="12,0" Foreground="#4B5563"/>
+     </WrapPanel>
+    </Border>
+    <TextBox x:Name="QueryEditor" Grid.Row="1" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="14" Background="#FFFFFF" BorderBrush="#DDE3EC" BorderThickness="1" Text="-- Escribe T-SQL aquí. Ejecuta solo consultas revisadas.&#x0a;SELECT @@SERVERNAME AS servidor, DB_NAME() AS base_actual;"/>
+    <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" Background="#E5E7EB"/>
+    <TabControl Grid.Row="3" Margin="0,5,0,0">
+     <TabItem Header="Resultados"><DockPanel><ComboBox x:Name="ResultSelector" DockPanel.Dock="Top" Height="28" SelectionChanged="ResultSelector_SelectionChanged"/><DataGrid x:Name="ResultsGrid" AutoGenerateColumns="True" IsReadOnly="True" CanUserSortColumns="True" EnableRowVirtualization="True"/></DockPanel></TabItem>
+     <TabItem Header="Mensajes"><TextBox x:Name="MessagesBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="#111827" Foreground="#E5E7EB" FontFamily="Consolas"/></TabItem>
+    </TabControl>
+    <Border Grid.Row="4" Background="#E8EDF5" Padding="7"><TextBlock x:Name="FooterStatus" Text="Listo · SQL PRIME en desarrollo" Foreground="#4B5563"/></Border>
+   </Grid>
+  </Grid>
+ </DockPanel>
+</Window>

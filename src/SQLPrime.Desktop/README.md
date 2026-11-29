@@ -1,9 +1,13 @@
-# SQLPrime.Desktop (Scaffold)
+# SQLPrime.Desktop
 
-Phase 2 placeholder for the desktop UI (WinUI 3/WPF MVVM target).
+Primera interfaz WPF para SQL PRIME Studio. Windows/.NET 8 requerido.
 
-Planned responsibilities:
-- Wizard: Diagnosticar → Respaldar → Aplicar → Verificar
-- Download center with ETA/speed/pause-per-file/persistent queue
-- Before/after reports
-- i18n ES/EN and accessibility
+```powershell
+dotnet run --project src/SQLPrime.Desktop/SQLPrime.Desktop.csproj
+```
+
+Incluye conexión por sesión (Windows/SQL), lista de bases visibles, explorador inicial de objetos, editor T-SQL, abrir/guardar `.sql`, ejecución asíncrona, selección de conjuntos de resultados, mensajes y cancelación. La contraseña SQL permanece solo en memoria durante la sesión. Se auditan conexiones y ejecuciones en `%LOCALAPPDATA%\SQL PRIME\logs\sql-prime-audit.jsonl`.
+
+Scripts con palabras clave de modificación/administración se muestran en una ventana de revisión y exigen teclear una frase de confirmación; `REPAIR_ALLOW_DATA_LOSS` requiere una segunda frase. El clasificador por palabras clave es una advertencia conservadora, no un análisis semántico completo ni sustituto de permisos de mínimo privilegio.
+
+Limitaciones: perfiles no se guardan; no implementa compatibilidad con `GO`, IntelliSense, pestañas de documentos, planes de ejecución, usuarios/logins/Agent, backup/restore, mantenimiento ni modo de emergencia. No usar para recuperación productiva todavía.

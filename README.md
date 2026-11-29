@@ -136,6 +136,20 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ---
 
+## 🧰 SQL PRIME Studio (.NET/WPF)
+
+La solución ahora incluye una primera interfaz WPF para administrar una sesión SQL Server: autenticación integrada de Windows o SQL, listado de bases visibles, explorador inicial de objetos, editor de consultas, abrir/guardar `.sql`, ejecución asíncrona, varios conjuntos de resultados, mensajes y cancelación. Las operaciones del editor con palabras clave de riesgo muestran el script y requieren confirmación; `REPAIR_ALLOW_DATA_LOSS` añade una segunda confirmación. La detección es heurística, no un parser ni una frontera de seguridad: revisar los scripts y asignar permisos mínimos.
+
+Para compilar y abrir en Windows con .NET 8 SDK:
+
+```powershell
+dotnet build SQLPrime.sln
+dotnet run --project src/SQLPrime.Desktop/SQLPrime.Desktop.csproj
+```
+
+Ejecuta las pruebas del núcleo con `dotnet test SQLPrime.sln`. La contraseña SQL se conserva solo en memoria durante la sesión y no se escribe a disco; todavía no existe Credential Manager ni persistencia segura de perfiles. El log de auditoría se guarda en `%LOCALAPPDATA%\\SQL PRIME\\logs\\sql-prime-audit.jsonl`; el log no incluye contraseñas ni texto de consultas. TLS está habilitado por defecto.
+
+La app aún no reemplaza SSMS. Faltan perfiles seguros persistentes, parser compatible con `GO`, planes de ejecución, vistas completas de usuarios/logins/Agent, diagnósticos de bloqueos/esperas, respaldos/restauración, mantenimiento, programación y flujos de emergencia. No ejecutar recuperación ni reparación destructiva en producción sin un respaldo comprobado y revisión de un DBA.
 ## 🎛️ Indicadores futuristas
 
 La experiencia visual se unificó en las cuatro superficies donde el usuario sigue una operación:
@@ -171,7 +185,7 @@ El núcleo .NET proporciona perfiles de conexión Windows/SQL, ejecución asínc
 
 ### Entregas previstas y criterios de salida
 
-1. **Conexión y editor:** núcleo de conexión/ejecución disponible; falta UI de perfiles, editor `.sql`, resultados y cancelación.
+1. **Conexión y editor:** primera UI de conexión/editor/resultados/cancelación implementada; faltan perfiles múltiples persistentes protegidos, parser `GO` y planes de ejecución.
 2. **Auditoría:** log estructurado con usuario, instancia, base, acción, resultado, error SQL y duración; establecer ACL/retención al empaquetar.
 3. **Explorador de objetos:** consultas para bases y objetos no-sistema disponibles; falta interfaz y soporte visual para logins y trabajos de Agent.
 4. **Diagnóstico:** previews DBCC CHECKDB/CHECKTABLE y lectura inicial de actividad; faltan CHECKFILEGROUP, vistas detalladas de bloqueos/esperas y flujo UI.
