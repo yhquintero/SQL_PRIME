@@ -5,6 +5,7 @@ using Microsoft.Win32;
 using SQLPrime.Core.Database;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace SQLPrime.Desktop;
 
@@ -19,6 +20,7 @@ public partial class MainWindow : Window
     private IReadOnlyList<DataTable> _resultSets = Array.Empty<DataTable>();
     private bool _updatingDatabases;
     private CancellationTokenSource? _queryCancellation;
+    private ScrollViewer? _lineNumberScrollViewer;
 
     public MainWindow()
     {
@@ -26,6 +28,35 @@ public partial class MainWindow : Window
         var logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SQL PRIME", "logs");
         _audit = new SqlAuditLog(Path.Combine(logDirectory, "sql-prime-audit.jsonl"));
         AuthBox_SelectionChanged(this, null!);
+        QueryEditor.TextChanged += (_, _) => RefreshLineNumbers();
+        QueryEditor.Loaded += (_, _) => AttachLineNumberScrollSync();
+        RefreshLineNumbers();
+    }
+
+    private void RefreshLineNumbers()
+    {
+        if (LineNumbersBox is null || QueryEditor is null) return;
+        var count = Math.Max(1, QueryEditor.LineCount);
+        LineNumbersBox.Text = string.Join(Environment.NewLine, Enumerable.Range(1, count));
+    }
+
+    private void AttachLineNumberScrollSync()
+    {
+        _lineNumberScrollViewer = FindVisualChild<ScrollViewer>(LineNumbersBox);
+        QueryEditor.AddHandler(ScrollViewer.ScrollChangedEvent,
+            new ScrollChangedEventHandler((_, args) => _lineNumberScrollViewer?.ScrollToVerticalOffset(args.VerticalOffset)), true);
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T match) return match;
+            var nested = FindVisualChild<T>(child);
+            if (nested is not null) return nested;
+        }
+        return null;
     }
 
     private void AuthBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -136,6 +167,15 @@ public partial class MainWindow : Window
             FooterStatus.Text = message;
             MessagesBox.Text = message + Environment.NewLine;
             await WriteAuditSafeAsync(profile, "Query", "Success", duration: timer.ElapsedMilliseconds);
+        }
+        catch (SqlBatchExecutionException ex)
+        {
+            timer.Stop();
+            var message = $"SQL {ex.SqlErrorNumber}, línea {ex.ScriptLineNumber}: {ex.Message}";
+            MessagesBox.Text = message;
+            QueryStatus.Text = $"Error SQL {ex.SqlErrorNumber} · línea {ex.ScriptLineNumber}";
+            FooterStatus.Text = "La operación falló; revisa la línea indicada. La aplicación permanece abierta.";
+            await WriteAuditSafeAsync(profile, "Query", "Failed", ex.SqlErrorNumber, timer.ElapsedMilliseconds);
         }
         catch (SqlException ex)
         {

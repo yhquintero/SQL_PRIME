@@ -26,6 +26,13 @@ public sealed class SqlOperationGate(SqlQueryExecutor executor, SqlAuditLog audi
                 preview.Description, "Success", DurationMilliseconds: timer.ElapsedMilliseconds), cancellationToken).ConfigureAwait(false);
             return result;
         }
+        catch (SqlBatchExecutionException ex)
+        {
+            timer.Stop();
+            await audit.WriteAsync(new SqlAuditEvent(start, Environment.UserName, profile.Server, profile.Database,
+                preview.Description, "Failed", ex.SqlErrorNumber, timer.ElapsedMilliseconds), cancellationToken).ConfigureAwait(false);
+            throw;
+        }
         catch (SqlException ex)
         {
             timer.Stop();
