@@ -44,6 +44,8 @@ El proyecto cubre flujos críticos como detección de instancia, inventario de i
 | Reparación | Reparación WMI, servicios SQL, flujos guiados de recuperación | ✅ |
 | Seguridad operativa | Confirmaciones para acciones críticas, modo simulación, auditoría local | ✅/En progreso |
 | Catálogo | Definiciones de SP/KB, URLs directas/catálogo, base versionada `catalog/catalog.json` | ✅ |
+| UI/HUD | Barras de progreso con degradado neón (cian → violeta → magenta), glow y marco reactivo por estado en Dark/Light | ✅ |
+| Reportes | Reporte de cobertura y de servicios con KPIs, mini-barras por fila y barras futuristas animadas | ✅ |
 
 ---
 
@@ -131,6 +133,69 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 | Tamaño esperado | Validación contra tamaño conocido cuando existe |
 | SHA256 | Se calcula siempre al completar; se valida si `catalog/catalog.json` tiene hash |
 | Resultado | OK / FALLA con motivo en UI y log estructurado |
+
+---
+
+## 🧰 SQL PRIME Studio (.NET/WPF)
+
+La solución inicia primero en una pantalla de conexión. El Explorador y el editor permanecen ocultos hasta que la conexión a SQL Server se valida correctamente. La primera pantalla permite seleccionar servidor/instancia y autenticación Windows o SQL; al elegir SQL aparecen los campos de usuario y contraseña. Después incluye autenticación integrada de Windows o SQL, listado de bases visibles, explorador inicial de objetos, editor de consultas, abrir/guardar `.sql`, ejecución asíncrona, varios conjuntos de resultados, mensajes y cancelación. Las operaciones del editor con palabras clave de riesgo muestran el script y requieren confirmación; `REPAIR_ALLOW_DATA_LOSS` añade una segunda confirmación. La detección es heurística, no un parser ni una frontera de seguridad: revisar los scripts y asignar permisos mínimos.
+
+Para compilar y abrir en Windows con .NET 8 SDK:
+
+```powershell
+dotnet build SQLPrime.sln
+dotnet run --project src/SQLPrime.Desktop/SQLPrime.Desktop.csproj
+```
+
+Ejecuta las pruebas del núcleo con `dotnet test SQLPrime.sln`. La contraseña SQL se conserva solo en memoria durante la sesión y no se escribe a disco; todavía no existe Credential Manager ni persistencia segura de perfiles. El log de auditoría se guarda en `%LOCALAPPDATA%\\SQL PRIME\\logs\\sql-prime-audit.jsonl`; el log no incluye contraseñas ni texto de consultas. TLS está habilitado por defecto y la validación del certificado se mantiene estricta. La UI ofrece una casilla opcional para confiar en el certificado solo durante desarrollo local; esto reduce la protección contra suplantación/MITM, por lo que en producción instala un certificado confiable cuyo nombre coincida con el servidor. Autenticación SQL requiere usuario y contraseña válidos; la app no crea credenciales ni concede privilegios. Solicita al DBA los permisos mínimos necesarios, no `sysadmin` por defecto.
+
+La app aún no reemplaza SSMS. Faltan perfiles seguros persistentes, parser compatible con `GO`, planes de ejecución, vistas completas de usuarios/logins/Agent, diagnósticos de bloqueos/esperas, respaldos/restauración, mantenimiento, programación y flujos de emergencia. No ejecutar recuperación ni reparación destructiva en producción sin un respaldo comprobado y revisión de un DBA.
+## 🎛️ Indicadores futuristas
+
+La experiencia visual se unificó en las cuatro superficies donde el usuario sigue una operación:
+
+| Superficie | Indicador | Detalle |
+|---|---|---|
+| Ventana principal | Barra global de descarga/reparación | Relleno `LinearGradientBrush` cian `#00F5FF` → violeta `#7C4DFF` → magenta `#FF3DFF`, brillo superior y glow; porcentaje centrado con sombra para legibilidad |
+| Modal de servicios | Barra por operación + marco semántico | El borde adopta el color del paso (éxito, aviso, error) y mantiene ETA/contador/cronómetro |
+| Reporte HTML | KPIs + mini-barras | Cobertura de inventario, hashes SHA-256 y salud por instalador; animación *sheen* que respeta `prefers-reduced-motion` |
+| Informe de servicios | Antes/Después | Barras de servicios activos y continuidad, además de la barra por snapshot |
+
+Los colores del degradado se ajustan desde `Apply-Theme` (`Fix_Error-0x800706be.ps1`), por lo que el tema claro mantiene contraste con una paleta azul/índigo/fucsia sin perder el estilo HUD.
+
+---
+
+## 🧭 Mejora continua (P0/P1 aplicado)
+
+- **Design system**: tokens centralizados en `config/design-system.json`, consumidos por la UI y los reportes.
+- **Telemetría local**: `scripts/New-SQLPrimeTelemetryDashboard.ps1` genera un dashboard con sparklines SVG a partir de `logs/sql_prime.jsonl` (sin enviar datos a ningún servicio).
+- **Dry-run**: al activar `SIMULACIÓN` se genera automáticamente un HTML con el diff planeado (estado actual → acción) y la instrucción de rollback por servicio.
+- **Calidad**: nuevos tests de integración cubren reanudación `.part`, final incompleto, tamaño desconocido e inventario previo.
+- **PDF**: `scripts/Export-SQLPrimePdf.ps1` convierte cualquier reporte HTML a PDF con Edge headless, sin dependencias externas.
+
+El backlog completo y los próximos aspectos a superar están en [`docs/CONTINUOUS_IMPROVEMENT.md`](docs/CONTINUOUS_IMPROVEMENT.md).
+
+La propuesta para llevar toda la experiencia a la Web (arquitectura híbrida con agente local, API, SignalR, seguridad y fases) está en [`docs/WEB_MIGRATION_PROPOSAL.md`](docs/WEB_MIGRATION_PROPOSAL.md).
+
+---
+
+## Administración SQL: estado de implementación
+
+El núcleo .NET proporciona perfiles de conexión Windows/SQL, ejecución asíncrona con múltiples resultados, auditoría JSONL y consultas iniciales de metadatos/actividad. `SqlOperationGate` exige revisión del script y confirmación explícita; las operaciones marcadas con posible pérdida de datos requieren una confirmación adicional. La contraseña solo se entrega en memoria y nunca forma parte del perfil ni del log. Las consultas de DMVs pueden requerir `VIEW SERVER STATE` o permisos equivalentes.
+
+### Entregas previstas y criterios de salida
+
+1. **Conexión y editor:** primera UI de conexión/editor/resultados/cancelación implementada; faltan perfiles múltiples persistentes protegidos, parser `GO` y planes de ejecución.
+2. **Auditoría:** log estructurado con usuario, instancia, base, acción, resultado, error SQL y duración; establecer ACL/retención al empaquetar.
+3. **Explorador de objetos:** consultas para bases y objetos no-sistema disponibles; falta interfaz y soporte visual para logins y trabajos de Agent.
+4. **Diagnóstico:** previews DBCC CHECKDB/CHECKTABLE y lectura inicial de actividad; faltan CHECKFILEGROUP, vistas detalladas de bloqueos/esperas y flujo UI.
+5. **Respaldos/restauración:** pendiente; cubrir full/diferencial/log, verificación y validaciones de destino antes de ejecutar.
+6. **Mantenimiento:** pendiente; script revisable para índices/estadísticas/limpieza y shrink con riesgo explícito.
+7. **Emergencia/reparación:** pendiente; requiere transición controlada, recuperación de MULTI_USER/ONLINE, doble confirmación y verificación.
+
+Cada entrega debe incluir pruebas de validación y seguridad, una instancia de desarrollo aislada para pruebas de integración, documentación de permisos/riesgos/rollback, scripts visibles antes de cambios y auditoría sin secretos. No se declarará listo un flujo de recuperación sin probarlo con un respaldo restaurable en un entorno aislado. `REPAIR_ALLOW_DATA_LOSS` puede destruir datos y nunca debe automatizarse.
+
+Para ejecutar pruebas: `dotnet test SQLPrime.sln` con .NET 8 SDK. No apuntar pruebas de integración a producción.
 
 ---
 
