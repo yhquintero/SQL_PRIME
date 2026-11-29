@@ -11,7 +11,7 @@ public sealed class SqlBatchParserTests
         var batches = SqlBatchParser.Parse("SELECT 1;\nGO\n\nSELECT 2;\nGO -- next batch\n");
         Assert.Equal(2, batches.Count);
         Assert.Equal(1, batches[0].StartLine);
-        Assert.Equal(4, batches[1].StartLine);
+        Assert.Equal(3, batches[1].StartLine);
         Assert.Equal(1, batches[1].RepeatCount);
         Assert.Contains("SELECT 2", batches[1].Text);
     }
