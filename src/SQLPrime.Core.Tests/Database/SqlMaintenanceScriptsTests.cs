@@ -1,3 +1,4 @@
+using Xunit;
 using SQLPrime.Core.Database;
 
 namespace SQLPrime.Core.Tests.Database;
