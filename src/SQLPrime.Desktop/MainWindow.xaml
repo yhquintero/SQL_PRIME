@@ -14,9 +14,9 @@
   <Border DockPanel.Dock="Top" Background="White" Padding="8" BorderBrush="#DDE3EC" BorderThickness="0,0,0,1">
    <WrapPanel VerticalAlignment="Center">
     <TextBlock Text="Servidor" VerticalAlignment="Center" Margin="4"/>
-    <TextBox x:Name="ServerBox" Width="170" Text="localhost"/>
+    <TextBox x:Name="ServerBox" Width="170" Text="SQLSERVER"/>
     <TextBlock Text="Autenticación" VerticalAlignment="Center" Margin="4"/>
-    <ComboBox x:Name="AuthBox" Width="155" SelectedIndex="0">
+    <ComboBox x:Name="AuthBox" Width="155" SelectedIndex="0" SelectionChanged="AuthBox_SelectionChanged">
      <ComboBoxItem Content="Windows"/><ComboBoxItem Content="SQL Server"/>
     </ComboBox>
     <TextBox x:Name="UserBox" Width="120" Visibility="Collapsed" ToolTip="Usuario SQL"/>
@@ -28,7 +28,8 @@
    </WrapPanel>
   </Border>
   <Grid>
-   <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="5"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Grid x:Name="WorkspacePanel" Visibility="Collapsed">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="5"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="White" BorderBrush="#DDE3EC" BorderThickness="0,0,1,0" Padding="8">
     <DockPanel>
      <TextBlock DockPanel.Dock="Top" Text="EXPLORADOR DE OBJETOS" FontWeight="Bold" Foreground="#374151" Margin="5,6,5,12"/>
@@ -54,6 +55,17 @@
     </TabControl>
     <Border Grid.Row="4" Background="#E8EDF5" Padding="7"><TextBlock x:Name="FooterStatus" Text="Listo · SQL PRIME en desarrollo" Foreground="#4B5563"/></Border>
    </Grid>
+   </Grid>
+   <Border x:Name="ConnectPromptPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Width="500" Padding="28" Background="White" BorderBrush="#DDE3EC" BorderThickness="1" CornerRadius="8">
+    <StackPanel>
+     <TextBlock Text="Conéctate a SQL Server" FontSize="23" FontWeight="Bold" Foreground="#111827" Margin="0,0,0,10"/>
+     <TextBlock Text="Antes de mostrar el Explorador y el editor, SQL PRIME comprobará tu conexión y tus permisos." TextWrapping="Wrap" Foreground="#4B5563" Margin="0,0,0,12"/>
+     <TextBlock Text="1. Escribe el servidor o instancia en la barra superior (por ejemplo, SQLSERVER o EQUIPO\INSTANCIA)." TextWrapping="Wrap" Margin="0,3"/>
+     <TextBlock Text="2. Selecciona Windows o SQL Server. Para SQL Server, al seleccionarlo aparecen los campos de usuario y contraseña." TextWrapping="Wrap" Margin="0,3"/>
+     <TextBlock Text="3. Pulsa Conectar. El resto de la aplicación aparecerá después de autenticar correctamente." TextWrapping="Wrap" Margin="0,3"/>
+     <TextBlock Text="Si el servidor es SQL Server 2008 R2, usa el nombre de instancia que funciona en SSMS. No compartas la contraseña." TextWrapping="Wrap" Foreground="#9A3412" Margin="0,10,0,0"/>
+    </StackPanel>
+   </Border>
   </Grid>
  </DockPanel>
 </Window>

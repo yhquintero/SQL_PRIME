@@ -138,7 +138,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ## 🧰 SQL PRIME Studio (.NET/WPF)
 
-La solución ahora incluye una primera interfaz WPF para administrar una sesión SQL Server: autenticación integrada de Windows o SQL, listado de bases visibles, explorador inicial de objetos, editor de consultas, abrir/guardar `.sql`, ejecución asíncrona, varios conjuntos de resultados, mensajes y cancelación. Las operaciones del editor con palabras clave de riesgo muestran el script y requieren confirmación; `REPAIR_ALLOW_DATA_LOSS` añade una segunda confirmación. La detección es heurística, no un parser ni una frontera de seguridad: revisar los scripts y asignar permisos mínimos.
+La solución inicia primero en una pantalla de conexión. El Explorador y el editor permanecen ocultos hasta que la conexión a SQL Server se valida correctamente. La primera pantalla permite seleccionar servidor/instancia y autenticación Windows o SQL; al elegir SQL aparecen los campos de usuario y contraseña. Después incluye autenticación integrada de Windows o SQL, listado de bases visibles, explorador inicial de objetos, editor de consultas, abrir/guardar `.sql`, ejecución asíncrona, varios conjuntos de resultados, mensajes y cancelación. Las operaciones del editor con palabras clave de riesgo muestran el script y requieren confirmación; `REPAIR_ALLOW_DATA_LOSS` añade una segunda confirmación. La detección es heurística, no un parser ni una frontera de seguridad: revisar los scripts y asignar permisos mínimos.
 
 Para compilar y abrir en Windows con .NET 8 SDK:
 

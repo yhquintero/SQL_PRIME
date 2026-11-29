@@ -60,6 +60,9 @@ public partial class MainWindow : Window
             var result = await _admin.ListDatabasesAsync(candidate, secret);
             _profile = candidate;
             _sessionPassword = secret;
+            if (sqlAuth) PasswordBox.Clear();
+            WorkspacePanel.Visibility = Visibility.Visible;
+            ConnectPromptPanel.Visibility = Visibility.Collapsed;
             _updatingDatabases = true;
             DatabaseBox.Items.Clear();
             ObjectTree.Items.Clear();
@@ -88,6 +91,8 @@ public partial class MainWindow : Window
         {
             _profile = null;
             _sessionPassword = null;
+            WorkspacePanel.Visibility = Visibility.Collapsed;
+            ConnectPromptPanel.Visibility = Visibility.Visible;
             ConnectionStatus.Text = $"Error SQL {ex.Number}";
             ConnectionStatus.Foreground = System.Windows.Media.Brushes.Salmon;
             ShowSqlError(ex);
