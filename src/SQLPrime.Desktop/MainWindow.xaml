@@ -44,6 +44,7 @@
      <WrapPanel>
       <Button Content="▶ Ejecutar" Background="#16A34A" Foreground="White" Click="Execute_Click"/><Button x:Name="CancelButton" Content="Cancelar consulta" IsEnabled="False" Click="Cancel_Click"/>
       <Button Content="Abrir .sql" Click="Open_Click"/><Button Content="Guardar" Click="Save_Click"/>
+      <Button Content="Mantenimiento" Click="Maintenance_Click"/><Button Content="Backup / Restore" Click="BackupRestore_Click"/>
       <TextBlock x:Name="QueryStatus" VerticalAlignment="Center" Margin="12,0" Foreground="#4B5563"/>
      </WrapPanel>
     </Border>
