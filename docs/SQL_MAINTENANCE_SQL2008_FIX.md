@@ -1,40 +1,18 @@
 # Corrección del script de mantenimiento para SQL Server 2008 R2
 
-El error `SQL 50000` lo genera el `RAISERROR` del `CATCH`; no es el número original de SQL Server. El mensaje `Incorrect syntax near ')'` apunta a la construcción del SQL dinámico que forma `OBJECT_ID('...')`. Para evitar comillas sin balancear, no concatene el nombre del objeto dentro de una cadena: páselo como parámetro.
+En la versión original, `SQL 50000` lo generaba el `RAISERROR` del `CATCH`, que ocultaba el número del error subyacente. El texto `Incorrect syntax near ')'` procedía del SQL dinámico usado para inspeccionar fragmentación. El `query.sql` actualizado evita esa construcción de `OBJECT_ID`/DMV: por defecto actualiza estadísticas y solo reconstruye índices si `@ReconstruirIndices = 1`. Así se elimina del flujo la expresión dinámica que producía el error indicado.
 
-Reemplace el bloque que calcula `@Frag` por:
-
-```sql
-SET @Frag = NULL;
-SET @SQL = N'
-    USE ' + QUOTENAME(@NombreBD) + N';
-    SELECT @FragOut = AVG(ps.avg_fragmentation_in_percent)
-    FROM sys.dm_db_index_physical_stats(
-        DB_ID(), OBJECT_ID(@ObjectName), NULL, NULL, N''LIMITED''
-    ) AS ps
-    WHERE ps.index_id > 0 AND ps.page_count > 1000;';
-
-EXEC sp_executesql
-    @SQL,
-    N'@ObjectName NVARCHAR(517), @FragOut DECIMAL(5,2) OUTPUT',
-    @ObjectName = QUOTENAME(@Esquema) + N'.' + QUOTENAME(@Tabla),
-    @FragOut = @Frag OUTPUT;
-```
-
-En el `CATCH` del mantenimiento capture el número y línea originales antes de volver a informar el error:
+El `CATCH` actual conserva el número, mensaje y línea originales antes de elevar un mensaje SQL 50000 de SQL Server 2008 R2, que no dispone de `THROW`:
 
 ```sql
-DECLARE @ErrorNumber INT, @ErrorLine INT;
-
--- Dentro de BEGIN CATCH:
-SELECT @ErrorNumber = ERROR_NUMBER(),
-       @ErrorLine = ERROR_LINE(),
-       @ErrorMessage = ERROR_MESSAGE();
-RAISERROR('Mantenimiento: SQL %d, línea %d: %s', 16, 1,
-          @ErrorNumber, @ErrorLine, @ErrorMessage) WITH NOWAIT;
+SELECT @ErrorNumero = ERROR_NUMBER(),
+       @ErrorLinea = ERROR_LINE(),
+       @ErrorMensaje = ERROR_MESSAGE();
+RAISERROR(N'Fallo: error SQL original %d, línea %d: %s', 16, 1,
+          @ErrorNumero, @ErrorLinea, @ErrorMensaje) WITH NOWAIT;
 ```
 
-Así el mensaje `50000` incluirá la causa y ubicación originales. El número de línea que reporta una consulta construida dinámicamente puede ser relativo a ese lote dinámico.
+Si se vuelve a implementar un cálculo DMV, pase nombres de objetos como parámetros de `sp_executesql`; no concatene comillas. La línea de un error generado dentro de SQL dinámico puede ser relativa a ese lote interno.
 
 ## Seguridad y ejecución
 
