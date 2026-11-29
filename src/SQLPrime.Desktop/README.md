@@ -12,4 +12,6 @@ Después de conectar incluye lista de bases visibles, explorador inicial de obje
 
 Scripts con palabras clave de modificación/administración se muestran en una ventana de revisión y exigen teclear una frase de confirmación; `REPAIR_ALLOW_DATA_LOSS` requiere una segunda frase. El clasificador por palabras clave es una advertencia conservadora, no un análisis semántico completo ni sustituto de permisos de mínimo privilegio.
 
-Limitaciones: perfiles no se guardan; no implementa compatibilidad con `GO`, IntelliSense, pestañas de documentos, planes de ejecución, usuarios/logins/Agent, backup/restore, mantenimiento ni modo de emergencia. No usar para recuperación productiva todavía.
+Las herramientas de mantenimiento/backup/restore generan una vista previa en el editor: CHECKDB, estadísticas, rebuild de índices, backup full/diferencial/log, verify y restauración FULL a una base nueva con `MOVE`. Antes de ejecutar scripts con riesgo deben seleccionarse ambas confirmaciones en los ComboBox; los backups/restores requieren que las rutas existan y sean accesibles desde la cuenta del servicio SQL Server.
+
+Limitaciones: restore soporta únicamente backup FULL a una base nueva; no hay restauración de cadenas diferenciales/log, planes de ejecución, IntelliSense, pestañas de documentos, usuarios/logins/Agent ni modo de emergencia. No usar para recuperación productiva sin validación por DBA y pruebas de restore.
