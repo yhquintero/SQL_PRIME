@@ -56,7 +56,7 @@ public partial class MainWindow : Window
                 return;
             }
             var candidate = new SqlConnectionProfile("Session", ServerBox.Text.Trim(), "master", !sqlAuth,
-                sqlAuth ? UserBox.Text.Trim() : null, TrustServerCertificateBox.IsChecked == true);
+                sqlAuth ? UserBox.Text.Trim() : null, TrustCertificateBox.IsChecked == true);
             var result = await _admin.ListDatabasesAsync(candidate, secret);
             _profile = candidate;
             _sessionPassword = secret;
